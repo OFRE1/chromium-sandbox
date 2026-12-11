@@ -12,15 +12,15 @@ jobs:
       DEPOT_TOOLS_WIN_TOOLCHAIN: "0"
 
     steps:
-      - name: Check disk space on C: and D:
-        continue-on-error : true
+      - name: "Check disk space on C: and D:"
+        continue-on-error: true
         shell: cmd
         run: |
           fsutil volume diskfree C:
           fsutil volume diskfree D:
 
       - name: Install depot_tools on D:
-        continue-on-error : true
+        continue-on-error: true
         shell: cmd
         run: |
           if not exist D:\src mkdir D:\src
@@ -30,20 +30,18 @@ jobs:
           call gclient
 
       - name: Add depot_tools to PATH
-        continue-on-error : true
+        continue-on-error: true
         shell: pwsh
         run: |
           "D:\src\depot_tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Checkout forked Chromium repo to D:\src\chromium\src
-        continue-on-error : true
         uses: actions/checkout@v4
         with:
           path: D:/src/chromium/src
           fetch-depth: 1
 
       - name: Configure .gclient and sync dependencies
-        continue-on-error : true
         shell: cmd
         run: |
           set "PATH=D:\src\depot_tools;%PATH%"
@@ -64,7 +62,6 @@ jobs:
 
       - name: Configure GN build args
         shell: cmd
-        continue-on-error : true
         run: |
           set "PATH=D:\src\depot_tools;%PATH%"
           cd /d D:\src\chromium\src
@@ -86,7 +83,6 @@ jobs:
 
       - name: Package clean Release files to zip
         shell: pwsh
-        continue-on-error : true
         run: |
           $releaseDir = "D:\src\chromium\src\out\Release"
           $stagingDir = "D:\chromium-release-pkg"
@@ -111,4 +107,4 @@ jobs:
         with:
           name: chromium-win-x64-release
           path: D:/chromium-win-x64-release.zip
-          if-no-files-found: error
+          if-no-files-found: errorS
