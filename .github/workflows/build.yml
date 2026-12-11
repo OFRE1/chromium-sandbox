@@ -19,15 +19,21 @@ jobs:
           fsutil volume diskfree C:
           fsutil volume diskfree D:
 
-      - name: "Install depot_tools on D:"
+      - name: Install depot_tools in D a
         continue-on-error: true
         shell: cmd
         run: |
-          if not exist D:\src mkdir D:\src
-          cd /d D:\src
-          git clone --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git D:\src\depot_tools
-          set "PATH=D:\src\depot_tools;%PATH%"
+          if not exist D:\a\depot_tools (
+            git clone --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git D:\a\depot_tools
+          )
+          set "PATH=D:\a\depot_tools;%PATH%"
           call gclient
+          
+      - name: Checkout forked Chromium repo
+        uses: actions/checkout@v4
+        with:
+          path: ../../chromium/src
+          fetch-depth: 1
 
       - name: Add depot_tools to PATH
         continue-on-error: true
