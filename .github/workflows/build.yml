@@ -31,11 +31,13 @@ jobs:
           
       - name: Checkout forked Chromium repo
         uses: actions/checkout@v4
+        continue-on-error: true
         with:
           path: src
           fetch-depth: 1
 
       - name: Move repo to D:\a\chromium\src and sync deps
+        continue-on-error: true
         shell: cmd
         run: |
           if not exist D:\a\chromium\src mkdir D:\a\chromium\src
