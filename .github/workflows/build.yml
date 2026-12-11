@@ -32,8 +32,30 @@ jobs:
       - name: Checkout forked Chromium repo
         uses: actions/checkout@v4
         with:
-          path: ../../chromium/src
+          path: src
           fetch-depth: 1
+
+      - name: Move repo to D:\a\chromium\src and sync deps
+        shell: cmd
+        run: |
+          if not exist D:\a\chromium\src mkdir D:\a\chromium\src
+          robocopy "%GITHUB_WORKSPACE%\src" "D:\a\chromium\src" /E /MOVE /NFL /NDL /NJH /NJS
+          if %errorlevel% gtr 7 exit /b %errorlevel%
+          set "PATH=D:\a\depot_tools;%PATH%"
+          cd /d D:\a\chromium
+          (
+            echo solutions = [
+            echo   {
+            echo     "name": "src",
+            echo     "url": "https://github.com/${{ github.repository }}.git",
+            echo     "managed": False,
+            echo     "custom_deps": {},
+            echo     "custom_vars": {},
+            echo   },
+            echo ]
+          ) > .gclient
+          call gclient sync --nohooks --no-history --shallow
+          call gclient runhooks
 
       - name: Add depot_tools to PATH
         continue-on-error: true
