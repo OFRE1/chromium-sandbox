@@ -19,7 +19,7 @@ jobs:
           fsutil volume diskfree C:
           fsutil volume diskfree D:
 
-      - name: Install depot_tools on D:
+      - name: "Install depot_tools on D:"
         continue-on-error: true
         shell: cmd
         run: |
